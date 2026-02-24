@@ -1,0 +1,458 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────────────────────────────────────────────────
+// Users & Authentication
+// ──────────────────────────────────────────────────────
+
+model User {
+  id             Int      @id @default(autoincrement())
+  fullName       String   @db.VarChar(100)
+  email          String   @unique @db.VarChar(255)
+  passwordHash   String   @db.VarChar(255)
+  phone          String?  @db.VarChar(15)
+  collegeName    String?  @db.VarChar(200)
+  branch         String?  @db.VarChar(100)
+  yearOfStudy    Int?     @db.TinyInt
+  bio            String?  @db.Text
+  profilePicture String?  @db.VarChar(500)
+  githubUrl      String?  @db.VarChar(500)
+  linkedinUrl    String?  @db.VarChar(500)
+  portfolioUrl   String?  @db.VarChar(500)
+  role           UserRole @default(participant)
+  emailVerified  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  techStacks          UserTechStack[]
+  organizedEvents     Event[]
+  registrations       Registration[]
+  ledTeams            Team[]              @relation("TeamLeader")
+  teamMemberships     TeamMember[]
+  joinRequests        TeamJoinRequest[]
+  sentMessages        Message[]
+  notifications       Notification[]
+  sessions            Session[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  admin
+  organizer
+  participant
+}
+
+model UserTechStack {
+  id          Int              @id @default(autoincrement())
+  userId      Int
+  techName    String           @db.VarChar(50)
+  proficiency TechProficiency  @default(beginner)
+  isPrimary   Boolean          @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_tech_stacks")
+}
+
+enum TechProficiency {
+  beginner
+  intermediate
+  advanced
+  expert
+}
+
+model Session {
+  id        String   @id @db.VarChar(128)
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+// ──────────────────────────────────────────────────────
+// Events
+// ──────────────────────────────────────────────────────
+
+model Event {
+  id                       Int               @id @default(autoincrement())
+  organizerId              Int
+  title                    String            @db.VarChar(200)
+  description              String?           @db.LongText
+  category                 EventCategory     @default(other)
+  bannerImage              String?           @db.VarChar(500)
+  mode                     EventMode         @default(offline)
+  venue                    String?           @db.VarChar(300)
+  platformLink             String?           @db.VarChar(500)
+  registrationStart        DateTime?
+  registrationEnd          DateTime?
+  eventStart               DateTime?
+  eventEnd                 DateTime?
+  submissionDeadline       DateTime?
+  participationType        ParticipationType @default(individual)
+  minTeamSize              Int?
+  maxTeamSize              Int?
+  allowTeamCreation        Boolean           @default(true)
+  allowJoinRequests        Boolean           @default(true)
+  eligibility              String?           @db.Text
+  prizePoolTotal           Decimal?          @db.Decimal(10, 2)
+  hasParticipationCert     Boolean           @default(false)
+  hasMeritCert             Boolean           @default(false)
+  maxParticipants          Int?
+  registrationFee          Decimal           @default(0) @db.Decimal(10, 2)
+  contactEmail             String?           @db.VarChar(255)
+  contactPhone             String?           @db.VarChar(15)
+  rules                    String?           @db.LongText
+  status                   EventStatus       @default(draft)
+  isFeatured               Boolean           @default(false)
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+
+  organizer      User               @relation(fields: [organizerId], references: [id])
+  prizes         EventPrize[]
+  rounds         EventRound[]
+  faqs           EventFaq[]
+  judges         EventJudge[]
+  sponsors       EventSponsor[]
+  customFields   CustomFormField[]
+  registrations  Registration[]
+  teams          Team[]
+  announcements  EventAnnouncement[]
+
+  @@map("events")
+}
+
+enum EventCategory {
+  hackathon
+  workshop
+  quiz
+  coding_contest
+  design
+  ideathon
+  paper_presentation
+  case_study
+  cultural
+  sports
+  other
+}
+
+enum EventMode {
+  online
+  offline
+  hybrid
+}
+
+enum ParticipationType {
+  individual
+  team
+  both
+}
+
+enum EventStatus {
+  draft
+  published
+  ongoing
+  completed
+  cancelled
+}
+
+// ──────────────────────────────────────────────────────
+// Event Sub-resources
+// ──────────────────────────────────────────────────────
+
+model EventPrize {
+  id               Int     @id @default(autoincrement())
+  eventId          Int
+  position         String  @db.VarChar(50)
+  prizeAmount      Decimal @db.Decimal(10, 2)
+  prizeDescription String? @db.VarChar(500)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_prizes")
+}
+
+model EventRound {
+  id                  Int       @id @default(autoincrement())
+  eventId             Int
+  roundNumber         Int
+  roundName           String    @db.VarChar(100)
+  description         String?   @db.Text
+  startDate           DateTime?
+  endDate             DateTime?
+  eliminationCriteria String?   @db.Text
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_rounds")
+}
+
+model EventFaq {
+  id           Int    @id @default(autoincrement())
+  eventId      Int
+  question     String @db.Text
+  answer       String @db.Text
+  displayOrder Int    @default(0)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_faqs")
+}
+
+model EventJudge {
+  id          Int     @id @default(autoincrement())
+  eventId     Int
+  name        String  @db.VarChar(100)
+  designation String? @db.VarChar(200)
+  photo       String? @db.VarChar(500)
+  bio         String? @db.Text
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_judges")
+}
+
+model EventSponsor {
+  id          Int          @id @default(autoincrement())
+  eventId     Int
+  name        String       @db.VarChar(100)
+  logo        String?      @db.VarChar(500)
+  websiteUrl  String?      @db.VarChar(500)
+  sponsorType SponsorType  @default(partner)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_sponsors")
+}
+
+enum SponsorType {
+  title
+  gold
+  silver
+  bronze
+  partner
+}
+
+model EventAnnouncement {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  title     String   @db.VarChar(200)
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@map("event_announcements")
+}
+
+// ──────────────────────────────────────────────────────
+// Custom Form Fields
+// ──────────────────────────────────────────────────────
+
+model CustomFormField {
+  id           Int        @id @default(autoincrement())
+  eventId      Int
+  fieldLabel   String     @db.VarChar(200)
+  fieldType    FieldType
+  fieldOptions Json?
+  isRequired   Boolean    @default(false)
+  displayOrder Int        @default(0)
+  placeholder  String?    @db.VarChar(200)
+
+  event     Event                  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  responses RegistrationResponse[]
+
+  @@map("custom_form_fields")
+}
+
+enum FieldType {
+  text
+  textarea
+  number
+  dropdown
+  multi_select
+  radio
+  file
+  date
+  url
+}
+
+// ──────────────────────────────────────────────────────
+// Registrations
+// ──────────────────────────────────────────────────────
+
+model Registration {
+  id               Int                @id @default(autoincrement())
+  eventId          Int
+  userId           Int
+  teamId           Int?
+  registrationType RegistrationType
+  status           RegistrationStatus @default(pending)
+  registrationId   String             @unique @db.VarChar(20)
+  lookingForTeam   Boolean            @default(false)
+  preferredRole    String?            @db.VarChar(50)
+  createdAt        DateTime           @default(now())
+
+  event      Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user       User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team       Team?                    @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  responses  RegistrationResponse[]
+  techStacks RegistrationTechStack[]
+
+  @@map("registrations")
+}
+
+enum RegistrationType {
+  individual
+  team
+}
+
+enum RegistrationStatus {
+  pending
+  confirmed
+  cancelled
+  rejected
+}
+
+model RegistrationResponse {
+  id             Int     @id @default(autoincrement())
+  registrationId Int
+  fieldId        Int
+  responseValue  String? @db.Text
+  fileUrl        String? @db.VarChar(500)
+
+  registration Registration    @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  field        CustomFormField @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+
+  @@map("registration_responses")
+}
+
+model RegistrationTechStack {
+  id             Int     @id @default(autoincrement())
+  registrationId Int
+  techName       String  @db.VarChar(50)
+  isPrimary      Boolean @default(false)
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@map("registration_tech_stacks")
+}
+
+// ──────────────────────────────────────────────────────
+// Teams
+// ──────────────────────────────────────────────────────
+
+model Team {
+  id         Int      @id @default(autoincrement())
+  eventId    Int
+  teamName   String   @db.VarChar(100)
+  leaderId   Int
+  maxMembers Int
+  isOpen     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  event          Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  leader         User              @relation("TeamLeader", fields: [leaderId], references: [id])
+  members        TeamMember[]
+  joinRequests   TeamJoinRequest[]
+  messages       Message[]
+  registrations  Registration[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id         Int      @id @default(autoincrement())
+  teamId     Int
+  userId     Int
+  roleInTeam String?  @db.VarChar(50)
+  joinedAt   DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("team_members")
+}
+
+model TeamJoinRequest {
+  id          Int              @id @default(autoincrement())
+  teamId      Int
+  userId      Int
+  message     String?          @db.Text
+  status      JoinRequestStatus @default(pending)
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("team_join_requests")
+}
+
+enum JoinRequestStatus {
+  pending
+  approved
+  declined
+}
+
+// ──────────────────────────────────────────────────────
+// Messaging
+// ──────────────────────────────────────────────────────
+
+model Message {
+  id          Int         @id @default(autoincrement())
+  teamId      Int
+  senderId    Int
+  content     String      @db.Text
+  messageType MessageType @default(text)
+  createdAt   DateTime    @default(now())
+
+  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+enum MessageType {
+  text
+  system
+}
+
+// ──────────────────────────────────────────────────────
+// Notifications
+// ──────────────────────────────────────────────────────
+
+model Notification {
+  id            Int              @id @default(autoincrement())
+  userId        Int
+  title         String           @db.VarChar(200)
+  message       String           @db.Text
+  type          NotificationType
+  referenceId   Int?
+  referenceType String?          @db.VarChar(50)
+  isRead        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+enum NotificationType {
+  join_request
+  request_approved
+  request_declined
+  new_message
+  announcement
+  registration
+  reminder
+}
