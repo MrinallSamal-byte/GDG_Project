@@ -28,4 +28,8 @@ router.post('/:id/prizes', authenticate, authorize('organizer', 'admin'), eventC
 router.get('/:id/announcements', eventController.getAnnouncements);
 router.post('/:id/announcements', authenticate, authorize('organizer', 'admin'), validate(announcementSchema), eventController.postAnnouncement);
 
+// E10: Clone event
+router.post('/:id/clone', authenticate, authorize('organizer', 'admin'), eventController.cloneEvent);
+
 module.exports = router;
+

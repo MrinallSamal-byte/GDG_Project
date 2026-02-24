@@ -27,6 +27,13 @@ model User {
   portfolioUrl   String?  @db.VarChar(500)
   role           UserRole @default(participant)
   emailVerified  Boolean  @default(false)
+  // OAuth fields (E6)
+  oauthProvider  String?  @db.VarChar(20)
+  oauthId        String?  @db.VarChar(255)
+  // Theme preference (E8)
+  themePreference String  @default("light") @db.VarChar(10)
+  // Locale preference (E9)
+  locale          String  @default("en") @db.VarChar(10)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -39,7 +46,15 @@ model User {
   sentMessages        Message[]
   notifications       Notification[]
   sessions            Session[]
+  payments            Payment[]
+  certificates        Certificate[]
+  submissions         Submission[]
+  submissionScores    SubmissionScore[]   @relation("JudgeScores")
+  discussionThreads   DiscussionThread[]
+  discussionReplies   DiscussionReply[]
+  attendanceRecords   AttendanceRecord[]
 
+  @@unique([oauthProvider, oauthId])
   @@map("users")
 }
 
@@ -47,6 +62,7 @@ enum UserRole {
   admin
   organizer
   participant
+  judge
 }
 
 model UserTechStack {
@@ -114,19 +130,30 @@ model Event {
   rules                    String?           @db.LongText
   status                   EventStatus       @default(draft)
   isFeatured               Boolean           @default(false)
+  // Event cloning (E10)
+  clonedFromId             Int?
+  // QR check-in secret (E11)
+  checkinSecret            String?           @db.VarChar(64)
   createdAt                DateTime          @default(now())
   updatedAt                DateTime          @updatedAt
 
-  organizer      User               @relation(fields: [organizerId], references: [id])
-  prizes         EventPrize[]
-  rounds         EventRound[]
-  faqs           EventFaq[]
-  judges         EventJudge[]
-  sponsors       EventSponsor[]
-  customFields   CustomFormField[]
-  registrations  Registration[]
-  teams          Team[]
-  announcements  EventAnnouncement[]
+  organizer        User                @relation(fields: [organizerId], references: [id])
+  prizes           EventPrize[]
+  rounds           EventRound[]
+  faqs             EventFaq[]
+  judges           EventJudge[]
+  sponsors         EventSponsor[]
+  customFields     CustomFormField[]
+  registrations    Registration[]
+  teams            Team[]
+  announcements    EventAnnouncement[]
+  payments         Payment[]
+  certificates     Certificate[]
+  leaderboard      Leaderboard?
+  submissions      Submission[]
+  judgingCriteria   JudgingCriteria[]
+  discussions      DiscussionThread[]
+  attendanceRecords AttendanceRecord[]
 
   @@map("events")
 }
@@ -307,6 +334,7 @@ model Registration {
   team       Team?                    @relation(fields: [teamId], references: [id], onDelete: SetNull)
   responses  RegistrationResponse[]
   techStacks RegistrationTechStack[]
+  payment    Payment?
 
   @@map("registrations")
 }
@@ -366,6 +394,7 @@ model Team {
   joinRequests   TeamJoinRequest[]
   messages       Message[]
   registrations  Registration[]
+  submissions    Submission[]
 
   @@map("teams")
 }
@@ -455,4 +484,245 @@ enum NotificationType {
   announcement
   registration
   reminder
+  payment
+  certificate
+  submission
+  leaderboard
+}
+
+// ──────────────────────────────────────────────────────
+// E1: Payments (Razorpay/Stripe)
+// ──────────────────────────────────────────────────────
+
+model Payment {
+  id              Int           @id @default(autoincrement())
+  userId          Int
+  eventId         Int
+  registrationId  Int           @unique
+  amount          Decimal       @db.Decimal(10, 2)
+  currency        String        @default("INR") @db.VarChar(3)
+  status          PaymentStatus @default(pending)
+  gatewayOrderId  String?       @db.VarChar(100)
+  gatewayPaymentId String?      @db.VarChar(100)
+  gatewaySignature String?      @db.VarChar(255)
+  receiptUrl      String?       @db.VarChar(500)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id])
+  event        Event        @relation(fields: [eventId], references: [id])
+  registration Registration @relation(fields: [registrationId], references: [id])
+
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+// ──────────────────────────────────────────────────────
+// E2: Certificates
+// ──────────────────────────────────────────────────────
+
+model Certificate {
+  id              Int             @id @default(autoincrement())
+  userId          Int
+  eventId         Int
+  certificateType CertificateType
+  certificateUrl  String?         @db.VarChar(500)
+  uniqueCode      String          @unique @db.VarChar(20)
+  issuedAt        DateTime        @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  event Event @relation(fields: [eventId], references: [id])
+
+  @@map("certificates")
+}
+
+enum CertificateType {
+  participation
+  merit
+  winner
+  organizer
+}
+
+// ──────────────────────────────────────────────────────
+// E3: Leaderboard
+// ──────────────────────────────────────────────────────
+
+model Leaderboard {
+  id        Int      @id @default(autoincrement())
+  eventId   Int      @unique
+  title     String   @db.VarChar(200)
+  isPublic  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event   Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  entries LeaderboardEntry[]
+
+  @@map("leaderboards")
+}
+
+model LeaderboardEntry {
+  id            Int    @id @default(autoincrement())
+  leaderboardId Int
+  participantName String @db.VarChar(100)
+  teamName      String? @db.VarChar(100)
+  score         Decimal @db.Decimal(10, 2)
+  rank          Int?
+  metadata      Json?
+
+  leaderboard Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+
+  @@map("leaderboard_entries")
+}
+
+// ──────────────────────────────────────────────────────
+// E4: Submissions
+// ──────────────────────────────────────────────────────
+
+model Submission {
+  id          Int              @id @default(autoincrement())
+  eventId     Int
+  userId      Int
+  teamId      Int?
+  title       String           @db.VarChar(200)
+  description String?          @db.Text
+  fileUrl     String?          @db.VarChar(500)
+  linkUrl     String?          @db.VarChar(500)
+  demoUrl     String?          @db.VarChar(500)
+  repoUrl     String?          @db.VarChar(500)
+  status      SubmissionStatus @default(submitted)
+  submittedAt DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  event  Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user   User             @relation(fields: [userId], references: [id])
+  team   Team?            @relation(fields: [teamId], references: [id])
+  scores SubmissionScore[]
+
+  @@map("submissions")
+}
+
+enum SubmissionStatus {
+  submitted
+  under_review
+  reviewed
+  shortlisted
+  rejected
+}
+
+// ──────────────────────────────────────────────────────
+// E5: Judging System
+// ──────────────────────────────────────────────────────
+
+model JudgingCriteria {
+  id          Int     @id @default(autoincrement())
+  eventId     Int
+  name        String  @db.VarChar(100)
+  description String? @db.Text
+  maxScore    Int     @default(10)
+  weight      Decimal @default(1) @db.Decimal(3, 2)
+
+  event  Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  scores SubmissionScore[]
+
+  @@map("judging_criteria")
+}
+
+model SubmissionScore {
+  id           Int      @id @default(autoincrement())
+  submissionId Int
+  criteriaId   Int
+  judgeId      Int
+  score        Decimal  @db.Decimal(5, 2)
+  feedback     String?  @db.Text
+  scoredAt     DateTime @default(now())
+
+  submission Submission      @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  criteria   JudgingCriteria @relation(fields: [criteriaId], references: [id], onDelete: Cascade)
+  judge      User            @relation("JudgeScores", fields: [judgeId], references: [id])
+
+  @@unique([submissionId, criteriaId, judgeId])
+  @@map("submission_scores")
+}
+
+// ──────────────────────────────────────────────────────
+// E11: QR Check-in & E17: Attendance
+// ──────────────────────────────────────────────────────
+
+model AttendanceRecord {
+  id           Int            @id @default(autoincrement())
+  eventId      Int
+  userId       Int
+  status       AttendanceStatus @default(present)
+  checkedInAt  DateTime       @default(now())
+  checkedInVia String         @default("manual") @db.VarChar(20)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@unique([eventId, userId])
+  @@map("attendance_records")
+}
+
+enum AttendanceStatus {
+  present
+  absent
+  late
+}
+
+// ──────────────────────────────────────────────────────
+// E13: Discussion Forum
+// ──────────────────────────────────────────────────────
+
+model DiscussionThread {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  authorId  Int
+  title     String   @db.VarChar(200)
+  content   String   @db.Text
+  isPinned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  event   Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author  User              @relation(fields: [authorId], references: [id])
+  replies DiscussionReply[]
+
+  @@map("discussion_threads")
+}
+
+model DiscussionReply {
+  id       Int      @id @default(autoincrement())
+  threadId Int
+  authorId Int
+  content  String   @db.Text
+  createdAt DateTime @default(now())
+
+  thread DiscussionThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  author User             @relation(fields: [authorId], references: [id])
+
+  @@map("discussion_replies")
+}
+
+// ──────────────────────────────────────────────────────
+// E16: Event Templates
+// ──────────────────────────────────────────────────────
+
+model EventTemplate {
+  id              Int           @id @default(autoincrement())
+  name            String        @db.VarChar(100)
+  description     String?       @db.Text
+  category        EventCategory @default(other)
+  templateData    Json
+  isPublic        Boolean       @default(true)
+  createdBySystem Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+
+  @@map("event_templates")
 }

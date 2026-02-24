@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from './NotificationBell';
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
     const { user, isAuthenticated, isOrganizer, logout } = useAuth();
@@ -45,6 +46,7 @@ export default function Navbar() {
                     <div className="flex items-center gap-4">
                         {isAuthenticated ? (
                             <>
+                                <ThemeToggle />
                                 <NotificationBell />
 
                                 {/* Profile dropdown */}
@@ -85,6 +87,13 @@ export default function Navbar() {
                                                 onClick={() => setProfileMenuOpen(false)}
                                             >
                                                 Edit Profile
+                                            </Link>
+                                            <Link
+                                                href={`/users/${user.id}/portfolio`}
+                                                className="block px-4 py-2 text-sm text-surface-700 hover:bg-surface-50"
+                                                onClick={() => setProfileMenuOpen(false)}
+                                            >
+                                                My Portfolio
                                             </Link>
                                             <button
                                                 onClick={() => { logout(); setProfileMenuOpen(false); }}

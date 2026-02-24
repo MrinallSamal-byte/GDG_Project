@@ -439,6 +439,78 @@ const postAnnouncement = async (req, res) => {
     }
 };
 
+// E10: Clone Event
+const cloneEvent = async (req, res) => {
+    try {
+        const sourceId = parseInt(req.params.id);
+        const source = await prisma.event.findUnique({
+            where: { id: sourceId },
+            include: { rounds: true, faqs: true, prizes: true, judges: true, sponsors: true, customFields: true },
+        });
+
+        if (!source) return res.status(404).json({ error: 'Event not found.' });
+        if (source.organizerId !== req.user.id && req.user.role !== 'admin') {
+            return res.status(403).json({ error: 'Only the organizer can clone this event.' });
+        }
+
+        const {
+            id, createdAt, updatedAt, status, isFeatured, clonedFromId, checkinSecret,
+            rounds, faqs, prizes, judges, sponsors, customFields,
+            ...eventData
+        } = source;
+
+        const cloned = await prisma.event.create({
+            data: {
+                ...eventData,
+                title: `${source.title} (Copy)`,
+                status: 'draft',
+                clonedFromId: sourceId,
+                registrationStart: null,
+                registrationEnd: null,
+                eventStart: null,
+                eventEnd: null,
+            },
+        });
+
+        // Clone sub-resources
+        if (rounds.length > 0) {
+            await prisma.eventRound.createMany({
+                data: rounds.map(({ id, eventId, ...r }) => ({ ...r, eventId: cloned.id })),
+            });
+        }
+        if (faqs.length > 0) {
+            await prisma.eventFaq.createMany({
+                data: faqs.map(({ id, eventId, ...f }) => ({ ...f, eventId: cloned.id })),
+            });
+        }
+        if (prizes.length > 0) {
+            await prisma.eventPrize.createMany({
+                data: prizes.map(({ id, eventId, ...p }) => ({ ...p, eventId: cloned.id })),
+            });
+        }
+        if (judges.length > 0) {
+            await prisma.eventJudge.createMany({
+                data: judges.map(({ id, eventId, ...j }) => ({ ...j, eventId: cloned.id })),
+            });
+        }
+        if (sponsors.length > 0) {
+            await prisma.eventSponsor.createMany({
+                data: sponsors.map(({ id, eventId, ...s }) => ({ ...s, eventId: cloned.id })),
+            });
+        }
+        if (customFields.length > 0) {
+            await prisma.customFormField.createMany({
+                data: customFields.map(({ id, eventId, ...c }) => ({ ...c, eventId: cloned.id })),
+            });
+        }
+
+        res.status(201).json({ message: 'Event cloned as draft.', event: cloned });
+    } catch (err) {
+        console.error('Clone event error:', err);
+        res.status(500).json({ error: 'Internal server error.' });
+    }
+};
+
 module.exports = {
     listEvents,
     getFeaturedEvents,
@@ -459,4 +531,6 @@ module.exports = {
     addEventPrize,
     getAnnouncements,
     postAnnouncement,
+    cloneEvent,
 };
+

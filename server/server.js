@@ -9,7 +9,7 @@ const { Server } = require('socket.io');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const { initializeSocket } = require('./socket/socketHandler');
 
-// Route imports
+// ─── Core Route imports ───
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const eventRoutes = require('./routes/eventRoutes');
@@ -18,6 +18,20 @@ const { eventRegistrationRoutes, registrationRoutes } = require('./routes/regist
 const { eventTeamRoutes, teamRoutes, joinRequestRoutes } = require('./routes/teamRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
+
+// ─── Future Enhancement Route imports ───
+const paymentRoutes = require('./routes/paymentRoutes');
+const certificateRoutes = require('./routes/certificateRoutes');
+const leaderboardRoutes = require('./routes/leaderboardRoutes');
+const { eventSubmissionRoutes, submissionRoutes } = require('./routes/submissionRoutes');
+const { eventJudgingRoutes, judgingRoutes } = require('./routes/judgingRoutes');
+const oauthRoutes = require('./routes/oauthRoutes');
+const checkinRoutes = require('./routes/checkinRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
+const { eventDiscussionRoutes, discussionRoutes } = require('./routes/discussionRoutes');
+const portfolioRoutes = require('./routes/portfolioRoutes');
+const recommendationRoutes = require('./routes/recommendationRoutes');
+const templateRoutes = require('./routes/templateRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -50,7 +64,7 @@ app.use(apiLimiter);
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// ─── API Routes ───
+// ─── Core API Routes ───
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/events', eventRoutes);
@@ -62,6 +76,23 @@ app.use('/api/v1/teams', teamRoutes);
 app.use('/api/v1/join-requests', joinRequestRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
+
+// ─── Future Enhancement Routes ───
+app.use('/api/v1/payments', paymentRoutes);              // E1: Payments
+app.use('/api/v1/certificates', certificateRoutes);       // E2: Certificates
+app.use('/api/v1/events', leaderboardRoutes);             // E3: Leaderboard
+app.use('/api/v1/events', eventSubmissionRoutes);         // E4: Submissions (event-scoped)
+app.use('/api/v1/submissions', submissionRoutes);         // E4: Submissions (standalone)
+app.use('/api/v1/events', eventJudgingRoutes);            // E5: Judging (event-scoped)
+app.use('/api/v1', judgingRoutes);                        // E5: Judging (standalone)
+app.use('/api/v1/auth', oauthRoutes);                    // E6: OAuth
+app.use('/api/v1/events', checkinRoutes);                 // E11 + E17: QR Check-in & Attendance
+app.use('/api/v1/events', calendarRoutes);                // E12: Calendar
+app.use('/api/v1/events', eventDiscussionRoutes);         // E13: Discussions (event-scoped)
+app.use('/api/v1/discussions', discussionRoutes);          // E13: Discussions (standalone)
+app.use('/api/v1/users', portfolioRoutes);                // E14: Portfolio
+app.use('/api/v1/events', recommendationRoutes);          // E15: AI Team Recommendations
+app.use('/api/v1/event-templates', templateRoutes);       // E16: Event Templates
 
 // Health check
 app.get('/api/v1/health', (req, res) => {

@@ -68,6 +68,7 @@ export const eventApi = {
     update: (id, data) => api.put(`/events/${id}`, data),
     delete: (id) => api.delete(`/events/${id}`),
     getStats: (id) => api.get(`/events/${id}/stats`),
+    clone: (id) => api.post(`/events/${id}/clone`),
     // Sub-resources
     getRounds: (id) => api.get(`/events/${id}/rounds`),
     addRound: (id, data) => api.post(`/events/${id}/rounds`, data),
@@ -81,6 +82,9 @@ export const eventApi = {
     addPrize: (id, data) => api.post(`/events/${id}/prizes`, data),
     getAnnouncements: (id) => api.get(`/events/${id}/announcements`),
     postAnnouncement: (id, data) => api.post(`/events/${id}/announcements`, data),
+    // Calendar (E12)
+    getCalendarFile: (id) => `${API_BASE}/events/${id}/calendar`,
+    getGoogleCalendarUrl: (id) => api.get(`/events/${id}/calendar/google`),
 };
 
 // ─── Form Fields ───
@@ -130,4 +134,89 @@ export const dashboardApi = {
     getPendingRequests: () => api.get('/dashboard/pending-requests'),
 };
 
+// ─── Payments (E1) ───
+export const paymentApi = {
+    initiate: (data) => api.post('/payments/initiate', data),
+    verify: (data) => api.post('/payments/verify', data),
+    getMyPayments: () => api.get('/payments/my'),
+};
+
+// ─── Certificates (E2) ───
+export const certificateApi = {
+    generate: (eventId, data) => api.post(`/certificates/events/${eventId}/certificates/generate`, data),
+    getEventCerts: (eventId) => api.get(`/certificates/events/${eventId}/certificates`),
+    getMyCerts: () => api.get('/certificates/my'),
+    verify: (code) => api.get(`/certificates/verify/${code}`),
+    download: (id) => api.get(`/certificates/${id}/download`),
+};
+
+// ─── Leaderboard (E3) ───
+export const leaderboardApi = {
+    get: (eventId) => api.get(`/events/${eventId}/leaderboard`),
+    upsert: (eventId, data) => api.post(`/events/${eventId}/leaderboard`, data),
+    addEntry: (eventId, data) => api.post(`/events/${eventId}/leaderboard/entry`, data),
+};
+
+// ─── Submissions (E4) ───
+export const submissionApi = {
+    create: (eventId, data) => api.post(`/events/${eventId}/submissions`, data),
+    getEventSubmissions: (eventId, params) => api.get(`/events/${eventId}/submissions`, { params }),
+    getById: (id) => api.get(`/submissions/${id}`),
+    update: (id, data) => api.put(`/submissions/${id}`, data),
+};
+
+// ─── Judging (E5) ───
+export const judgingApi = {
+    getCriteria: (eventId) => api.get(`/events/${eventId}/criteria`),
+    createCriteria: (eventId, data) => api.post(`/events/${eventId}/criteria`, data),
+    deleteCriteria: (id) => api.delete(`/criteria/${id}`),
+    scoreSubmission: (submissionId, data) => api.post(`/submissions/${submissionId}/score`, data),
+    getResults: (eventId) => api.get(`/events/${eventId}/judging/results`),
+};
+
+// ─── OAuth (E6) ───
+export const oauthApi = {
+    google: (data) => api.post('/auth/oauth/google', data),
+    github: (data) => api.post('/auth/oauth/github', data),
+};
+
+// ─── Discussions (E13) ───
+export const discussionApi = {
+    getThreads: (eventId, params) => api.get(`/events/${eventId}/discussions`, { params }),
+    createThread: (eventId, data) => api.post(`/events/${eventId}/discussions`, data),
+    getThread: (threadId) => api.get(`/discussions/${threadId}`),
+    deleteThread: (threadId) => api.delete(`/discussions/${threadId}`),
+    togglePin: (threadId) => api.put(`/discussions/${threadId}/pin`),
+    createReply: (threadId, data) => api.post(`/discussions/${threadId}/replies`, data),
+};
+
+// ─── Portfolio (E14) ───
+export const portfolioApi = {
+    get: (userId) => api.get(`/users/${userId}/portfolio`),
+};
+
+// ─── Team Recommendations (E15) ───
+export const recommendationApi = {
+    get: (eventId) => api.get(`/events/${eventId}/team-recommendations`),
+};
+
+// ─── Templates (E16) ───
+export const templateApi = {
+    getAll: () => api.get('/event-templates'),
+    getById: (id) => api.get(`/event-templates/${id}`),
+    create: (data) => api.post('/event-templates', data),
+    seed: () => api.post('/event-templates/seed'),
+    delete: (id) => api.delete(`/event-templates/${id}`),
+};
+
+// ─── Check-in & Attendance (E11 + E17) ───
+export const attendanceApi = {
+    setupCheckin: (eventId) => api.post(`/events/${eventId}/checkin/setup`),
+    checkin: (eventId, data) => api.post(`/events/${eventId}/checkin`, data),
+    markAttendance: (eventId, data) => api.post(`/events/${eventId}/attendance`, data),
+    bulkMark: (eventId, data) => api.post(`/events/${eventId}/attendance/bulk`, data),
+    getAttendance: (eventId) => api.get(`/events/${eventId}/attendance`),
+};
+
 export default api;
+
