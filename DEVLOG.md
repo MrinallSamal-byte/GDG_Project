@@ -14,3 +14,4 @@
 - 2026-05-30: Kept the notes tight today; nothing major to report.
 - 2026-06-19: Re-checked a detail in the docs and confirmed it is correct.
 - 2026-12-31: skimmed the recent commits and noted anything to follow up.
+- 2026-03-09: Logged a couple of edge cases to think about before touching the main flow.
