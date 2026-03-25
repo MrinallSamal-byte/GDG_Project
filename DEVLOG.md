@@ -3,3 +3,4 @@
 - 2026-03-07: Glanced over the configuration files and wrote down what each one does.
 - 2026-03-18: Spent a few minutes thinking about how to make the docs easier to skim.
 - 2026-03-20: Quick skim of the recent work to make sure the notes are still accurate.
+- 2026-03-25: Jotted down two follow-up questions about the current structure.
