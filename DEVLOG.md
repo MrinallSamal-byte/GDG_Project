@@ -4,3 +4,4 @@
 - 2026-03-18: Spent a few minutes thinking about how to make the docs easier to skim.
 - 2026-03-20: Quick skim of the recent work to make sure the notes are still accurate.
 - 2026-03-25: Jotted down two follow-up questions about the current structure.
+- 2026-04-01: Read up on a small issue I hit earlier and noted the likely fix path.
