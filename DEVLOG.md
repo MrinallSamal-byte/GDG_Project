@@ -7,3 +7,4 @@
 - 2026-04-01: Read up on a small issue I hit earlier and noted the likely fix path.
 - 2026-04-28: Small planning note: split the next batch of work into two short sessions.
 - 2026-05-06: Drafted a few bullet points to expand into proper docs later.
+- 2026-05-09: Checked that the instructions still line up with the current files.
