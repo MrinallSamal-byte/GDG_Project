@@ -9,3 +9,4 @@
 - 2026-05-06: Drafted a few bullet points to expand into proper docs later.
 - 2026-05-09: Checked that the instructions still line up with the current files.
 - 2026-05-19: Checked the notes against the current state of the repo.
+- 2026-05-22: Reviewed the recent layout tweaks and noted one spacing detail to revisit.
