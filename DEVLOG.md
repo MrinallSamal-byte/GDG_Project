@@ -16,3 +16,4 @@
 - 2026-12-31: skimmed the recent commits and noted anything to follow up.
 - 2026-03-09: Logged a couple of edge cases to think about before touching the main flow.
 - 2026-04-02: Spent a little time reviewing recent changes and checking nothing obvious was missed.
+- 2026-05-29: Wrote down a short summary of what changed recently for quick reference.
