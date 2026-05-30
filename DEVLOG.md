@@ -11,3 +11,4 @@
 - 2026-05-19: Checked the notes against the current state of the repo.
 - 2026-05-22: Reviewed the recent layout tweaks and noted one spacing detail to revisit.
 - 2026-05-26: Quick planning pass: broke the next bit of work into smaller steps.
+- 2026-05-30: Kept the notes tight today; nothing major to report.
