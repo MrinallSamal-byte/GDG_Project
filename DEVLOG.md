@@ -21,3 +21,4 @@
 - 2026-06-22: Re-read the last few commits to pick up the thread before the next change.
 - 2026-07-01: Looked over the recent diff and wrote down one small thing to double-check.
 - 2026-09-04: Kept things short today: just a review pass and a note for next time.
+- 2026-09-11: Reviewed the project's open questions and closed a couple of them mentally.
