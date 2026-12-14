@@ -1,0 +1,106 @@
+# Changelog
+
+## December 2026
+
+Documentation improvement series (docs-only PRs). Each entry is one merged PR from this series.
+
+- 2026-11-01: Add events controller operations handbook note (Dec 2026 docs #001).
+- 2026-11-01: Add team controller operations handbook note (Dec 2026 docs #002).
+- 2026-11-02: Add registration controller operations handbook note (Dec 2026 docs #003).
+- 2026-11-02: Add judging controller operations handbook note (Dec 2026 docs #004).
+- 2026-11-03: Add submission controller operations handbook note (Dec 2026 docs #005).
+- 2026-11-03: Add leaderboard controller operations handbook note (Dec 2026 docs #006).
+- 2026-11-03: Add auth controller operations handbook note (Dec 2026 docs #007).
+- 2026-11-04: Add payment controller operations handbook note (Dec 2026 docs #008).
+- 2026-11-04: Add certificate controller operations handbook note (Dec 2026 docs #009).
+- 2026-11-05: Add dashboard controller operations handbook note (Dec 2026 docs #010).
+- 2026-11-05: Add socket handler operations handbook note (Dec 2026 docs #011).
+- 2026-11-06: Add email service operations handbook note (Dec 2026 docs #012).
+- 2026-11-06: Add token service operations handbook note (Dec 2026 docs #013).
+- 2026-11-06: Add event card component operations handbook note (Dec 2026 docs #014).
+- 2026-11-07: Add discussion panel component operations handbook note (Dec 2026 docs #015).
+- 2026-11-07: Add chat box component operations handbook note (Dec 2026 docs #016).
+- 2026-11-08: Add auth context operations handbook note (Dec 2026 docs #017).
+- 2026-11-08: Add api client library operations handbook note (Dec 2026 docs #018).
+- 2026-11-09: Add organizer create-event page operations handbook note (Dec 2026 docs #019).
+- 2026-11-09: Add events routes operations handbook note (Dec 2026 docs #020).
+- 2026-11-09: Add events controller troubleshooting guide note (Dec 2026 docs #021).
+- 2026-11-10: Add team controller troubleshooting guide note (Dec 2026 docs #022).
+- 2026-11-10: Add registration controller troubleshooting guide note (Dec 2026 docs #023).
+- 2026-11-11: Add judging controller troubleshooting guide note (Dec 2026 docs #024).
+- 2026-11-11: Add submission controller troubleshooting guide note (Dec 2026 docs #025).
+- 2026-11-11: Add leaderboard controller troubleshooting guide note (Dec 2026 docs #026).
+- 2026-11-12: Add auth controller troubleshooting guide note (Dec 2026 docs #027).
+- 2026-11-12: Add payment controller troubleshooting guide note (Dec 2026 docs #028).
+- 2026-11-13: Add certificate controller troubleshooting guide note (Dec 2026 docs #029).
+- 2026-11-13: Add dashboard controller troubleshooting guide note (Dec 2026 docs #030).
+- 2026-11-14: Add socket handler troubleshooting guide note (Dec 2026 docs #031).
+- 2026-11-14: Add email service troubleshooting guide note (Dec 2026 docs #032).
+- 2026-11-14: Add token service troubleshooting guide note (Dec 2026 docs #033).
+- 2026-11-15: Add event card component troubleshooting guide note (Dec 2026 docs #034).
+- 2026-11-15: Add discussion panel component troubleshooting guide note (Dec 2026 docs #035).
+- 2026-11-16: Add chat box component troubleshooting guide note (Dec 2026 docs #036).
+- 2026-11-16: Add auth context troubleshooting guide note (Dec 2026 docs #037).
+- 2026-11-17: Add api client library troubleshooting guide note (Dec 2026 docs #038).
+- 2026-11-17: Add organizer create-event page troubleshooting guide note (Dec 2026 docs #039).
+- 2026-11-17: Add events routes troubleshooting guide note (Dec 2026 docs #040).
+- 2026-11-18: Add events controller accessibility checklist note (Dec 2026 docs #041).
+- 2026-11-18: Add team controller accessibility checklist note (Dec 2026 docs #042).
+- 2026-11-19: Add registration controller accessibility checklist note (Dec 2026 docs #043).
+- 2026-11-19: Add judging controller accessibility checklist note (Dec 2026 docs #044).
+- 2026-11-20: Add submission controller accessibility checklist note (Dec 2026 docs #045).
+- 2026-11-20: Add leaderboard controller accessibility checklist note (Dec 2026 docs #046).
+- 2026-11-20: Add auth controller accessibility checklist note (Dec 2026 docs #047).
+- 2026-11-21: Add payment controller accessibility checklist note (Dec 2026 docs #048).
+- 2026-11-21: Add certificate controller accessibility checklist note (Dec 2026 docs #049).
+- 2026-11-22: Add dashboard controller accessibility checklist note (Dec 2026 docs #050).
+- 2026-11-22: Add socket handler accessibility checklist note (Dec 2026 docs #051).
+- 2026-11-23: Add email service accessibility checklist note (Dec 2026 docs #052).
+- 2026-11-23: Add token service accessibility checklist note (Dec 2026 docs #053).
+- 2026-11-23: Add event card component accessibility checklist note (Dec 2026 docs #054).
+- 2026-11-24: Add discussion panel component accessibility checklist note (Dec 2026 docs #055).
+- 2026-11-24: Add chat box component accessibility checklist note (Dec 2026 docs #056).
+- 2026-11-25: Add auth context accessibility checklist note (Dec 2026 docs #057).
+- 2026-11-25: Add api client library accessibility checklist note (Dec 2026 docs #058).
+- 2026-11-25: Add organizer create-event page accessibility checklist note (Dec 2026 docs #059).
+- 2026-11-26: Add events routes accessibility checklist note (Dec 2026 docs #060).
+- 2026-11-26: Add events controller testing notes note (Dec 2026 docs #061).
+- 2026-11-27: Add team controller testing notes note (Dec 2026 docs #062).
+- 2026-11-27: Add registration controller testing notes note (Dec 2026 docs #063).
+- 2026-11-28: Add judging controller testing notes note (Dec 2026 docs #064).
+- 2026-11-28: Add submission controller testing notes note (Dec 2026 docs #065).
+- 2026-11-28: Add leaderboard controller testing notes note (Dec 2026 docs #066).
+- 2026-11-29: Add auth controller testing notes note (Dec 2026 docs #067).
+- 2026-11-29: Add payment controller testing notes note (Dec 2026 docs #068).
+- 2026-11-30: Add certificate controller testing notes note (Dec 2026 docs #069).
+- 2026-11-30: Add dashboard controller testing notes note (Dec 2026 docs #070).
+- 2026-12-01: Add socket handler testing notes note (Dec 2026 docs #071).
+- 2026-12-01: Add email service testing notes note (Dec 2026 docs #072).
+- 2026-12-01: Add token service testing notes note (Dec 2026 docs #073).
+- 2026-12-02: Add event card component testing notes note (Dec 2026 docs #074).
+- 2026-12-02: Add discussion panel component testing notes note (Dec 2026 docs #075).
+- 2026-12-03: Add chat box component testing notes note (Dec 2026 docs #076).
+- 2026-12-03: Add auth context testing notes note (Dec 2026 docs #077).
+- 2026-12-04: Add api client library testing notes note (Dec 2026 docs #078).
+- 2026-12-04: Add organizer create-event page testing notes note (Dec 2026 docs #079).
+- 2026-12-04: Add events routes testing notes note (Dec 2026 docs #080).
+- 2026-12-05: Add events controller maintenance checklist note (Dec 2026 docs #081).
+- 2026-12-05: Add team controller maintenance checklist note (Dec 2026 docs #082).
+- 2026-12-06: Add registration controller maintenance checklist note (Dec 2026 docs #083).
+- 2026-12-06: Add judging controller maintenance checklist note (Dec 2026 docs #084).
+- 2026-12-07: Add submission controller maintenance checklist note (Dec 2026 docs #085).
+- 2026-12-07: Add leaderboard controller maintenance checklist note (Dec 2026 docs #086).
+- 2026-12-07: Add auth controller maintenance checklist note (Dec 2026 docs #087).
+- 2026-12-08: Add payment controller maintenance checklist note (Dec 2026 docs #088).
+- 2026-12-08: Add certificate controller maintenance checklist note (Dec 2026 docs #089).
+- 2026-12-09: Add dashboard controller maintenance checklist note (Dec 2026 docs #090).
+- 2026-12-09: Add socket handler maintenance checklist note (Dec 2026 docs #091).
+- 2026-12-09: Add email service maintenance checklist note (Dec 2026 docs #092).
+- 2026-12-10: Add token service maintenance checklist note (Dec 2026 docs #093).
+- 2026-12-10: Add event card component maintenance checklist note (Dec 2026 docs #094).
+- 2026-12-11: Add discussion panel component maintenance checklist note (Dec 2026 docs #095).
+- 2026-12-11: Add chat box component maintenance checklist note (Dec 2026 docs #096).
+- 2026-12-12: Add auth context maintenance checklist note (Dec 2026 docs #097).
+- 2026-12-12: Add api client library maintenance checklist note (Dec 2026 docs #098).
+- 2026-12-12: Add organizer create-event page maintenance checklist note (Dec 2026 docs #099).
+- 2026-12-13: Add events routes maintenance checklist note (Dec 2026 docs #100).
