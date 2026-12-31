@@ -13,3 +13,4 @@
 - 2026-05-26: Quick planning pass: broke the next bit of work into smaller steps.
 - 2026-05-30: Kept the notes tight today; nothing major to report.
 - 2026-06-19: Re-checked a detail in the docs and confirmed it is correct.
+- 2026-12-31: skimmed the recent commits and noted anything to follow up.
